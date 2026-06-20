@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP Pointage OLYS — Connexion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #0D1F3C;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Fond animé */
+body::before {
+  content: '';
+  position: absolute;
+  width: 800px; height: 800px;
+  background: radial-gradient(circle, rgba(232,64,42,0.08) 0%, transparent 70%);
+  top: -200px; right: -200px;
+  border-radius: 50%;
+  animation: pulse 6s ease-in-out infinite;
+}
+body::after {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 70%);
+  bottom: -100px; left: -100px;
+  border-radius: 50%;
+  animation: pulse 8s ease-in-out infinite reverse;
+}
+@keyframes pulse {
+  0%,100% { transform: scale(1); opacity:1; }
+  50% { transform: scale(1.1); opacity:0.7; }
+}
+
+/* Grille déco */
+.grid-bg {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Card login */
+.login-card {
+  position: relative; z-index: 10;
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 52px 48px;
+  width: 100%; max-width: 440px;
+  box-shadow: 0 32px 64px rgba(0,0,0,0.4);
+}
+
+/* Logo / Brand */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 40px;
+}
+.brand-accent {
+  width: 4px; height: 44px;
+  background: linear-gradient(180deg, #E8402A, #FF6B4A);
+  border-radius: 2px;
+}
+.brand-text h1 {
+  color: #FFFFFF;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+.brand-text p {
+  color: rgba(255,255,255,0.4);
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* Titre formulaire */
+.login-heading {
+  margin-bottom: 32px;
+}
+.login-heading h2 {
+  color: #FFFFFF;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.login-heading p {
+  color: rgba(255,255,255,0.45);
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+/* Champs */
+.field {
+  margin-bottom: 20px;
+}
+.field label {
+  display: block;
+  color: rgba(255,255,255,0.55);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+}
+.field input {
+  width: 100%;
+  background: rgba(255,255,255,0.06);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 14px 18px;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  transition: all 0.2s;
+  outline: none;
+}
+.field input::placeholder { color: rgba(255,255,255,0.25); }
+.field input:focus {
+  border-color: rgba(232,64,42,0.6);
+  background: rgba(255,255,255,0.09);
+  box-shadow: 0 0 0 4px rgba(232,64,42,0.1);
+}
+
+/* Erreur */
+.error-msg {
+  background: rgba(232,64,42,0.12);
+  border: 1px solid rgba(232,64,42,0.3);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: #FF8A75;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Bouton */
+.btn-login {
+  width: 100%;
+  background: linear-gradient(135deg, #E8402A, #FF6B4A);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+  box-shadow: 0 8px 24px rgba(232,64,42,0.35);
+}
+.btn-login:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(232,64,42,0.5);
+}
+.btn-login:active { transform: translateY(0); }
+
+/* Footer */
+.login-footer {
+  margin-top: 32px;
+  text-align: center;
+  color: rgba(255,255,255,0.2);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div class="login-card">
+  <div class="brand">
+    <div class="brand-accent"></div>
+    <div class="brand-text">
+      <h1>SAP Pointage OLYS</h1>
+      <p>Gestion des temps — Module F33</p>
+    </div>
+  </div>
+
+  <div class="login-heading">
+    <h2>Connexion</h2>
+    <p>Entrez vos identifiants pour accéder à l'application</p>
+  </div>
+
+  {% if error %}
+  <div class="error-msg">
+    <span>⚠</span> {{ error }}
+  </div>
+  {% endif %}
+
+  <form method="POST" action="/">
+    <div class="field">
+      <label>Identifiant</label>
+      <input type="text" name="username" placeholder="ex: mahmoudi" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label>Mot de passe</label>
+      <input type="password" name="password" placeholder="••••••••••" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn-login">Se connecter →</button>
+  </form>
+
+  <div class="login-footer">
+    © 2026 OLYS — Accès réservé aux collaborateurs autorisés
+  </div>
+</div>
+</body>
+</html>

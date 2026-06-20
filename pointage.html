@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP Pointage OLYS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════
+   RESET & BASE
+══════════════════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --navy:    #0D1F3C;
+  --navy2:   #1B2F50;
+  --red:     #E8402A;
+  --red2:    #FF6B4A;
+  --white:   #FFFFFF;
+  --bg:      #F0F4F8;
+  --border:  #E2E8F0;
+  --text:    #1A202C;
+  --muted:   #64748B;
+  --light:   #F8FAFF;
+  --success: #10B981;
+  --radius:  10px;
+  --shadow:  0 2px 8px rgba(0,0,0,0.06), 0 12px 32px rgba(0,0,0,0.04);
+}
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* ══════════════════════════════════════════════════════
+   NAVBAR
+══════════════════════════════════════════════════════ */
+.navbar {
+  background: var(--navy);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+}
+.nav-brand {
+  display: flex; align-items: center; gap: 14px;
+}
+.nav-accent {
+  width: 4px; height: 36px;
+  background: linear-gradient(180deg, var(--red), var(--red2));
+  border-radius: 2px;
+}
+.nav-title { color: var(--white); font-size: 17px; font-weight: 700; line-height:1.2; }
+.nav-sub   { color: rgba(255,255,255,0.38); font-size: 10px; letter-spacing:1.2px; text-transform:uppercase; }
+.nav-right { display:flex; align-items:center; gap:16px; }
+.nav-user  {
+  display:flex; align-items:center; gap:10px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 7px 16px; border-radius:40px;
+  color: rgba(255,255,255,0.85); font-size:13px; font-weight:500;
+}
+.nav-avatar {
+  width:28px; height:28px;
+  background: linear-gradient(135deg, var(--red), var(--red2));
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700; color:white;
+}
+.btn-logout {
+  background: rgba(232,64,42,0.12);
+  border: 1px solid rgba(232,64,42,0.3);
+  color: #FF8A75; font-size:12px; font-weight:600;
+  padding:7px 14px; border-radius:6px; cursor:pointer;
+  transition: all 0.2s; font-family: 'Inter', sans-serif;
+  text-decoration: none; display:flex; align-items:center; gap:6px;
+}
+.btn-logout:hover { background: rgba(232,64,42,0.22); color:#FFAA95; }
+
+/* ══════════════════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════════════════ */
+.page { max-width:1400px; margin:0 auto; padding:32px 40px; }
+
+/* ══════════════════════════════════════════════════════
+   CARDS
+══════════════════════════════════════════════════════ */
+.card {
+  background: var(--white); border-radius:14px;
+  padding: 28px 32px; margin-bottom:24px;
+  box-shadow: var(--shadow); border: 1px solid var(--border);
+}
+.card-head {
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:24px; padding-bottom:16px;
+  border-bottom: 1px solid #F0F4F8;
+}
+.card-bar {
+  width:3px; height:20px;
+  background: linear-gradient(180deg, var(--red), var(--red2));
+  border-radius:2px;
+}
+.card-title {
+  font-size:12px; font-weight:700; color:var(--navy);
+  text-transform:uppercase; letter-spacing:1.2px;
+}
+
+/* ══════════════════════════════════════════════════════
+   FORMULAIRE PARAMÈTRES
+══════════════════════════════════════════════════════ */
+.form-grid {
+  display:grid; grid-template-columns:repeat(5,1fr); gap:16px;
+}
+.form-group label {
+  display:block; font-size:11px; font-weight:700;
+  text-transform:uppercase; letter-spacing:0.7px;
+  color:var(--muted); margin-bottom:6px;
+}
+.form-group input,
+.form-group select {
+  width:100%; padding:11px 14px;
+  border: 1.5px solid var(--border); border-radius:8px;
+  background: var(--light); color:var(--text);
+  font-size:14px; font-family:'Inter',sans-serif; font-weight:500;
+  transition: all 0.2s; outline:none; appearance:none;
+  -webkit-appearance:none;
+}
+.form-group select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748B' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 12px center;
+  padding-right:36px;
+}
+.form-group input:focus,
+.form-group select:focus {
+  border-color:var(--navy); background:var(--white);
+  box-shadow:0 0 0 3px rgba(13,31,60,0.07);
+}
+.form-group input:disabled,
+.form-group select:disabled {
+  background:#F1F5F9; color:var(--muted); cursor:default;
+}
+#nom-hint { font-size:11px; color:var(--muted); margin-top:4px; }
+
+/* ══════════════════════════════════════════════════════
+   BARRE D'ACTIONS
+══════════════════════════════════════════════════════ */
+.actions-bar {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+}
+.btn {
+  display:inline-flex; align-items:center; gap:7px;
+  border-radius:8px; font-size:13px; font-weight:600;
+  padding:10px 20px; cursor:pointer; transition:all 0.2s;
+  font-family:'Inter',sans-serif; letter-spacing:0.2px; border:none;
+}
+.btn-primary {
+  background:var(--navy); color:var(--white);
+  box-shadow:0 4px 14px rgba(13,31,60,0.2);
+}
+.btn-primary:hover { background:var(--red); box-shadow:0 6px 20px rgba(232,64,42,0.35); transform:translateY(-1px); }
+.btn-secondary {
+  background:var(--white); color:var(--navy);
+  border:1.5px solid var(--border);
+}
+.btn-secondary:hover { border-color:var(--navy); background:var(--light); }
+.btn-success {
+  background:var(--success); color:var(--white);
+  box-shadow:0 4px 14px rgba(16,185,129,0.25);
+}
+.btn-success:hover { opacity:0.9; transform:translateY(-1px); }
+.btn-excel {
+  background:linear-gradient(135deg,var(--red),var(--red2)); color:var(--white);
+  box-shadow:0 4px 14px rgba(232,64,42,0.3);
+}
+.btn-excel:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(232,64,42,0.45); }
+
+.separator {
+  width:1px; height:32px; background:var(--border); margin:0 4px;
+}
+.indc-label {
+  font-size:12px; font-weight:700; color:var(--muted);
+  text-transform:uppercase; letter-spacing:0.7px;
+}
+.btn-ps { background:#059669; color:white; }
+.btn-ps:hover { background:#047857; transform:translateY(-1px); }
+.btn-cc { background:#D97706; color:white; }
+.btn-cc:hover { background:#B45309; transform:translateY(-1px); }
+
+/* ══════════════════════════════════════════════════════
+   PROJET RAPIDE
+══════════════════════════════════════════════════════ */
+.projet-rapide {
+  display:flex; align-items:center; gap:10px; margin-top:16px;
+  padding-top:16px; border-top:1px solid #F0F4F8;
+}
+.projet-rapide label {
+  font-size:11px; font-weight:700; color:var(--muted);
+  text-transform:uppercase; letter-spacing:0.7px; white-space:nowrap;
+}
+.projet-rapide select {
+  flex:1; padding:9px 12px;
+  border:1.5px solid var(--border); border-radius:8px;
+  font-size:13px; font-family:'Inter',sans-serif;
+  background:var(--light); color:var(--text); outline:none;
+  appearance:none; -webkit-appearance:none;
+}
+
+/* ══════════════════════════════════════════════════════
+   TABLEAU
+══════════════════════════════════════════════════════ */
+.table-wrap { overflow-x:auto; border-radius:10px; border:1px solid var(--border); }
+table {
+  width:100%; border-collapse:collapse; font-size:13px;
+}
+thead th {
+  background:var(--navy); color:var(--white);
+  padding:12px 14px; text-align:left;
+  font-size:11px; font-weight:700;
+  text-transform:uppercase; letter-spacing:0.8px;
+  white-space:nowrap;
+}
+thead th:first-child { border-radius:0; }
+tbody tr { border-bottom:1px solid #F0F4F8; transition:background 0.15s; }
+tbody tr:hover { background:#F8FAFF; }
+tbody tr:last-child { border-bottom:none; }
+tbody td { padding:8px 10px; vertical-align:middle; }
+tbody td input[type="text"],
+tbody td input[type="number"],
+tbody td select {
+  width:100%; padding:6px 10px;
+  border:1.5px solid var(--border); border-radius:6px;
+  font-size:13px; font-family:'Inter',sans-serif;
+  background:var(--white); color:var(--text);
+  outline:none; transition:border 0.15s;
+}
+tbody td input:focus,
+tbody td select:focus {
+  border-color:var(--navy);
+  box-shadow:0 0 0 2px rgba(13,31,60,0.07);
+}
+.td-datum { font-weight:600; color:var(--navy); white-space:nowrap; }
+.td-pernr { color:var(--muted); font-size:12px; }
+select.indc-ps { color:#059669; font-weight:700; border-color:#D1FAE5; background:#F0FDF4; }
+select.indc-cc { color:#D97706; font-weight:700; border-color:#FEF3C7; background:#FFFBEB; }
+
+/* ══════════════════════════════════════════════════════
+   ALERT / TOAST
+══════════════════════════════════════════════════════ */
+.toast {
+  position:fixed; top:80px; right:24px; z-index:9999;
+  background:var(--navy); color:white;
+  padding:14px 20px; border-radius:10px;
+  font-size:13px; font-weight:600;
+  box-shadow:0 8px 24px rgba(0,0,0,0.2);
+  display:none; align-items:center; gap:10px;
+  border-left:3px solid var(--red);
+  animation: slideIn 0.3s ease;
+}
+.toast.show { display:flex; }
+@keyframes slideIn {
+  from { transform:translateX(120%); opacity:0; }
+  to   { transform:translateX(0);    opacity:1; }
+}
+
+/* ══════════════════════════════════════════════════════
+   BADGE COMPTEUR
+══════════════════════════════════════════════════════ */
+.badge {
+  background:var(--red); color:white;
+  font-size:11px; font-weight:700;
+  padding:2px 8px; border-radius:12px;
+}
+
+/* ══════════════════════════════════════════════════════
+   EMPTY STATE
+══════════════════════════════════════════════════════ */
+.empty-state {
+  text-align:center; padding:60px 20px; color:var(--muted);
+}
+.empty-state .icon { font-size:48px; margin-bottom:16px; }
+.empty-state h3 { font-size:16px; font-weight:600; color:var(--navy); margin-bottom:8px; }
+.empty-state p  { font-size:13px; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-accent"></div>
+    <div>
+      <div class="nav-title">SAP Pointage OLYS</div>
+      <div class="nav-sub">Gestion des temps — Module F33</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user">
+      <div class="nav-avatar">{{ name[0].upper() }}</div>
+      {{ name }}
+    </div>
+    <a href="/logout" class="btn-logout">🚪 Déconnexion</a>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✓</span>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- PAGE -->
+<div class="page">
+
+  <!-- SECTION PARAMÈTRES -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-bar"></div>
+      <div class="card-title">Paramètres de saisie</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Mois</label>
+        <select id="mois">
+          {% for m in mois_list %}
+          <option value="{{ m }}">{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Année</label>
+        <select id="annee">
+          {% for a in annees %}
+          <option value="{{ a }}">{{ a }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Matricule</label>
+        <input type="text" id="matricule" maxlength="8" placeholder="Ex: 60000164">
+      </div>
+      <div class="form-group">
+        <label>Nom & Prénom</label>
+        <input type="text" id="nom" placeholder="Ex: Jean DUPONT" id="nom">
+        <div id="nom-hint"></div>
+      </div>
+      <div class="form-group">
+        <label>Catégorie SAP</label>
+        <select id="categorie">
+          {% for c in categories %}
+          <option value="{{ c }}">{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION ACTIONS -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-bar"></div>
+      <div class="card-title">Actions <span class="badge" id="count-badge" style="display:none">0 jours</span></div>
+    </div>
+    <div class="actions-bar">
+      <button class="btn btn-primary" onclick="genererTableau()">📅 Remplir le tableau</button>
+      <button class="btn btn-secondary" onclick="viderTableau()">🗑 Vider</button>
+      <div class="separator"></div>
+      <span class="indc-label">Remplir INDC :</span>
+      <button class="btn btn-ps" onclick="toutPS()">✓ Tout PS</button>
+      <button class="btn btn-cc" onclick="toutCC()">◆ Tout CC</button>
+      <div class="separator"></div>
+      <button class="btn btn-excel" onclick="exportExcel()">⬇ Générer Excel F33</button>
+    </div>
+    <div class="projet-rapide">
+      <label>Appliquer projet à toutes les lignes PS :</label>
+      <select id="projet-rapide">
+        <option value="">— Sélectionner un projet —</option>
+        <optgroup label="AT — Assistance Technique">
+          {% for p in at_projets %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+        </optgroup>
+        <optgroup label="WP — Work Package">
+          {% for p in wp_projets %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+        </optgroup>
+        <optgroup label="Projets internes / AO">
+          {% for p in internes %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+        </optgroup>
+      </select>
+      <button class="btn btn-success" onclick="appliquerProjet()">✔ Appliquer à tout (PS)</button>
+    </div>
+  </div>
+
+  <!-- SECTION TABLEAU -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-bar"></div>
+      <div class="card-title">Tableau de pointage</div>
+    </div>
+
+    <div id="empty-state" class="empty-state">
+      <div class="icon">📋</div>
+      <h3>Aucune donnée</h3>
+      <p>Renseignez les paramètres ci-dessus et cliquez sur <strong>Remplir le tableau</strong></p>
+    </div>
+
+    <div class="table-wrap" id="table-wrap" style="display:none">
+      <table id="tableau">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Matricule</th>
+            <th>INDC</th>
+            <th>LSART / Activité</th>
+            <th>RKOSTL</th>
+            <th style="min-width:280px">PSPNR — Projet</th>
+            <th>Heures</th>
+            <th style="min-width:160px">Commentaire</th>
+            <th>DEL</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ── Données projets injectées depuis Flask ──
+const AT_PROJETS  = {{ at_projets | tojson }};
+const WP_PROJETS  = {{ wp_projets | tojson }};
+const INTERNES    = {{ internes   | tojson }};
+const LSART_OPTS  = {{ lsart_opts | tojson }};
+const CATEGORIES  = {{ categories | tojson }};
+
+let tableauData = {{ tableau | tojson }};
+
+// ── Toast ──
+function showToast(msg, ok=true) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = ok ? '✓' : '⚠';
+  t.style.borderLeftColor = ok ? '#10B981' : '#E8402A';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── Auto-remplissage du nom ──
+document.getElementById('matricule').addEventListener('input', async function() {
+  const mat = this.value;
+  if (mat.length === 8) {
+    const res  = await fetch(`/api/matricule/${mat}`);
+    const data = await res.json();
+    const nomEl = document.getElementById('nom');
+    const hint  = document.getElementById('nom-hint');
+    if (data.nom) {
+      nomEl.value    = data.nom;
+      nomEl.disabled = true;
+      hint.textContent = '✓ Matricule reconnu';
+      hint.style.color = '#10B981';
+    } else {
+      nomEl.disabled = false;
+      hint.textContent = '⚠ Matricule inconnu — saisir manuellement';
+      hint.style.color = '#E8402A';
+    }
+  } else {
+    document.getElementById('nom').disabled = false;
+    document.getElementById('nom-hint').textContent = '';
+  }
+});
+
+// ── Génération du tableau ──
+async function genererTableau() {
+  const mois      = document.getElementById('mois').value;
+  const annee     = document.getElementById('annee').value;
+  const matricule = document.getElementById('matricule').value;
+  const nom       = document.getElementById('nom').value;
+  const categorie = document.getElementById('categorie').value;
+
+  if (!matricule || !nom) {
+    showToast('Renseignez le matricule et le nom.', false); return;
+  }
+
+  const res  = await fetch('/api/generer', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({mois,annee,matricule,nom,categorie})
+  });
+  const data = await res.json();
+  if (data.error) { showToast(data.error, false); return; }
+
+  tableauData = data.rows;
+  renderTableau();
+  showToast(`✓ ${data.count} jours ouvrés générés pour ${mois} ${annee}`);
+}
+
+// ── Rendu tableau ──
+function renderTableau() {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  const empty = document.getElementById('empty-state');
+  const wrap  = document.getElementById('table-wrap');
+  const badge = document.getElementById('count-badge');
+
+  if (!tableauData.length) {
+    empty.style.display='block'; wrap.style.display='none';
+    badge.style.display='none'; return;
+  }
+  empty.style.display='none'; wrap.style.display='block';
+  badge.style.display='inline'; badge.textContent=`${tableauData.length} jours`;
+
+  tableauData.forEach((row, i) => {
+    const d = new Date(row.datum);
+    const dateStr = d.toLocaleDateString('fr-FR', {day:'2-digit',month:'2-digit',year:'numeric'});
+
+    const isPS = row.indc === 'PS';
+
+    // Options projet
+    const projetOpts = `<option value="">—</option>
+      <optgroup label="AT">${AT_PROJETS.map(p=>`<option value="${p}" ${row.pspnr===p?'selected':''}>${p}</option>`).join('')}</optgroup>
+      <optgroup label="WP">${WP_PROJETS.map(p=>`<option value="${p}" ${row.pspnr===p?'selected':''}>${p}</option>`).join('')}</optgroup>
+      <optgroup label="Interne/AO">${INTERNES.map(p=>`<option value="${p}" ${row.pspnr===p?'selected':''}>${p}</option>`).join('')}</optgroup>`;
+
+    // Options LSART CC
+    const lsartOpts = `<option value="${row.lsart}" ${isPS?'selected':''}>${isPS?(row.lsart||'—'):'Sélectionner...'}</option>
+      ${isPS?'':`${LSART_OPTS.map(o=>`<option value="${o}" ${row.lsart===o?'selected':''}>${o}</option>`).join('')}`}`;
+
+    tbody.innerHTML += `
+    <tr id="row-${i}">
+      <td class="td-datum">${dateStr}</td>
+      <td class="td-pernr">${row.pernr}</td>
+      <td>
+        <select class="indc-${row.indc.toLowerCase()}" onchange="onIndcChange(${i},this)">
+          <option value="PS" ${isPS?'selected':''}>PS</option>
+          <option value="CC" ${!isPS?'selected':''}>CC</option>
+        </select>
+      </td>
+      <td>
+        ${isPS
+          ? `<span style="color:var(--muted);font-size:12px">${row.lsart||'—'}</span>`
+          : `<select onchange="onLsartChange(${i},this)">${lsartOpts}</select>`}
+      </td>
+      <td><span style="color:var(--muted);font-size:12px" id="rkostl-${i}">${row.rkostl||''}</span></td>
+      <td>
+        ${isPS
+          ? `<select onchange="tableauData[${i}].pspnr=this.value;save()">${projetOpts}</select>`
+          : `<span style="color:var(--muted);font-size:12px">—</span>`}
+      </td>
+      <td>
+        <input type="number" value="${row.nb_hrs}" min="0" max="7.4" step="0.1"
+               style="width:72px" onchange="tableauData[${i}].nb_hrs=parseFloat(this.value)||0;save()">
+      </td>
+      <td>
+        <input type="text" value="${row.text||''}" placeholder="Commentaire"
+               onchange="tableauData[${i}].text=this.value;save()">
+      </td>
+      <td>
+        <select onchange="tableauData[${i}].del=this.value;save()">
+          <option value="" ${!row.del?'selected':''}>—</option>
+          <option value="X" ${row.del==='X'?'selected':''}>X</option>
+        </select>
+      </td>
+    </tr>`;
+  });
+}
+
+function onIndcChange(i, el) {
+  tableauData[i].indc = el.value;
+  el.className = `indc-${el.value.toLowerCase()}`;
+  if (el.value === 'PS') {
+    tableauData[i].lsart  = document.getElementById('categorie').value;
+    tableauData[i].rkostl = '';
+    tableauData[i].pspnr  = '';
+  } else {
+    tableauData[i].lsart  = '';
+    tableauData[i].rkostl = '';
+    tableauData[i].pspnr  = '';
+  }
+  save(); renderTableau();
+}
+
+const RKOSTL_MAP = {{ lsart_opts | tojson }};
+const RKOSTL_VALUES = {
+  "Autre Activite generale":"F332FRA10","Formation":"F332FRA10",
+  "Delegation personnelle":"F332FRA10","Absence conge paye":"F332FRA10",
+  "Absence maladie/maternite":"F332FRA10","Attente d'affectation":"F332FRA10",
+  "Encadrement":"F332FRA010"
+};
+
+function onLsartChange(i, el) {
+  tableauData[i].lsart  = el.value;
+  tableauData[i].rkostl = RKOSTL_VALUES[el.value] || '';
+  document.getElementById(`rkostl-${i}`).textContent = tableauData[i].rkostl;
+  save();
+}
+
+// ── Vider ──
+function viderTableau() {
+  tableauData = []; renderTableau(); save();
+  showToast('Tableau vidé.');
+}
+
+// ── Tout PS ──
+function toutPS() {
+  const cat = document.getElementById('categorie').value;
+  tableauData.forEach(r => { r.indc='PS'; r.lsart=cat; r.rkostl=''; });
+  renderTableau(); save(); showToast('Toutes les lignes → PS');
+}
+
+// ── Tout CC ──
+function toutCC() {
+  tableauData.forEach(r => { r.indc='CC'; r.lsart=''; r.rkostl=''; r.pspnr=''; });
+  renderTableau(); save(); showToast('Toutes les lignes → CC');
+}
+
+// ── Appliquer projet ──
+function appliquerProjet() {
+  const p = document.getElementById('projet-rapide').value;
+  if (!p) { showToast('Sélectionnez un projet.', false); return; }
+  tableauData.forEach(r => { if (r.indc==='PS') r.pspnr = p; });
+  renderTableau(); save();
+  showToast(`Projet appliqué à toutes les lignes PS`);
+}
+
+// ── Sauvegarde session ──
+async function save() {
+  await fetch('/api/sauvegarder', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({tableau: tableauData})
+  });
+}
+
+// ── Export Excel ──
+async function exportExcel() {
+  if (!tableauData.length) { showToast('Le tableau est vide.', false); return; }
+  const payload = {
+    tableau:   tableauData,
+    matricule: document.getElementById('matricule').value,
+    nom:       document.getElementById('nom').value,
+    mois:      document.getElementById('mois').value,
+    annee:     document.getElementById('annee').value,
+    categorie: document.getElementById('categorie').value,
+  };
+  const res = await fetch('/api/excel', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) { showToast('Erreur lors de la génération.', false); return; }
+  const blob = await res.blob();
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const cd   = res.headers.get('Content-Disposition') || '';
+  const fn   = cd.match(/filename="?([^"]+)"?/)?.[1] || 'pointage.xlsx';
+  a.href = url; a.download = fn; a.click();
+  URL.revokeObjectURL(url);
+  showToast(`✓ Fichier ${fn} téléchargé !`);
+}
+
+// ── Init ──
+if (tableauData.length) renderTableau();
+</script>
+</body>
+</html>
